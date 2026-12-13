@@ -6,6 +6,7 @@ Sources (made with Higgsfield, kept in assets/branding/source/):
 
 Outputs:
   icon.png                                      project / desktop icon (512)
+  assets/branding/icon.ico                      Windows shortcut / installer icon
   assets/branding/icon_192.png                  Android launcher icon
   assets/branding/icon_fg_432.png               Android adaptive foreground
   assets/branding/icon_bg_432.png               Android adaptive background
@@ -104,6 +105,9 @@ def main() -> None:
 
     sq = square_crop(icon_src)
     rounded(sq.resize((512, 512), Image.LANCZOS), 0.22).save(os.path.join(ROOT, "icon.png"))
+    # Windows: desktop shortcut and installer icon (several sizes in one .ico).
+    rounded(sq.resize((256, 256), Image.LANCZOS), 0.22).save(
+        os.path.join(OUT, "icon.ico"), sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
     rounded(sq.resize((192, 192), Image.LANCZOS), 0.22).save(os.path.join(OUT, "icon_192.png"))
     # Adaptive icon: launchers cut the layers to a circle or squircle and
     # only promise the middle two thirds, so the city is scaled into that

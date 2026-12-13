@@ -34,6 +34,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Which build this is: the game shows it and compares it with the
+      # release page to offer updates (same commit on phone and PC).
+      - name: Stamp build version
+        run: |
+          printf '{\n  "commit": "%s",\n  "built_unix": %s\n}\n' "${GITHUB_SHA::7}" "$(date +%s)" > "$PROJECT_DIR/data/build.json"
+          cat "$PROJECT_DIR/data/build.json"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -152,8 +159,10 @@ jobs:
           git push -f origin "refs/tags/$TAG"
           NOTES="Otomatik derleme: ${GITHUB_REF_NAME} @ ${GITHUB_SHA::7}. Debug imzalı APK (arm64-v8a). SehirSim.apk = Vulkan (Mobile), SehirSim-GL.apk = OpenGL (Compatibility) karşılaştırma sürümü."
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --prerelease --notes "$NOTES"
+            # Files first, then the notes: the game reads the commit from the
+            # notes, so they must never point at an APK still uploading.
             gh release upload "$TAG" "$PROJECT_DIR/export/SehirSim.apk" "$PROJECT_DIR/export/SehirSim-GL.apk" --clobber
+            gh release edit "$TAG" --prerelease --notes "$NOTES"
           else
             gh release create "$TAG" "$PROJECT_DIR/export/SehirSim.apk" "$PROJECT_DIR/export/SehirSim-GL.apk" --prerelease \
               --title "Şehir Simülasyonu (son derleme)" --notes "$NOTES"
@@ -172,10 +181,21 @@ jobs:
           test -s "$PROJECT_DIR/export/windows/SehirSim.exe"
           (cd "$PROJECT_DIR/export/windows" && zip -q -r ../SehirSim-Windows.zip .)
           ls -lh "$PROJECT_DIR/export/SehirSim-Windows.zip"
+          # One-click installer: desktop and Start menu shortcuts, uninstaller,
+          # silent mode for the in-game updater (citysim/pc/installer.nsi).
+          sudo apt-get install -y -q nsis >/dev/null
+          makensis -V2 -DGAME_EXE="$GITHUB_WORKSPACE/$PROJECT_DIR/export/windows/SehirSim.exe" \
+            -DICON="$GITHUB_WORKSPACE/$PROJECT_DIR/assets/branding/icon.ico" -DVERSION="${GITHUB_SHA::7}" \
+            -DOUT="$GITHUB_WORKSPACE/$PROJECT_DIR/export/CityLand-Kurulum.exe" "$PROJECT_DIR/pc/installer.nsi"
+          ls -lh "$PROJECT_DIR/export/CityLand-Kurulum.exe"
 
       - name: Publish Windows build to the release
         if: steps.windows.outcome == 'success'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload citysim-latest "$PROJECT_DIR/export/SehirSim-Windows.zip" --clobber
+        # The installer's label carries the commit: the PC game compares it
+        # with its own to offer the update.
+        run: |
+          gh release upload citysim-latest "$PROJECT_DIR/export/SehirSim-Windows.zip" \
+            "$PROJECT_DIR/export/CityLand-Kurulum.exe#CityLand-Kurulum ${GITHUB_SHA::7}" --clobber

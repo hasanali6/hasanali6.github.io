@@ -51,6 +51,10 @@ var _population_label: Label
 var _happiness_label: Label
 var _money_label: Label
 var _perf_label: Label
+var _updater: UpdateChecker
+var _update_btn: Button
+var _update_info: Dictionary = {}
+var _update_manual: bool = false
 var _city_label: Label
 var _city_name_edit: LineEdit
 var _perf_card: PanelContainer
@@ -209,6 +213,7 @@ func _ready() -> void:
 	EventBus.road_preview_changed.connect(_on_road_preview)
 	_confirm_bar = _build_confirm_bar()
 	_place(_confirm_bar, Vector2(0.5, 0.0), Control.GROW_DIRECTION_BOTH, Control.GROW_DIRECTION_END, Vector2(0, 190))
+	_build_updater()
 	EventBus.road_proposal_changed.connect(_on_road_proposal)
 	EventBus.building_inspected.connect(_on_building_inspected)
 	EventBus.city_stats_changed.connect(_on_city_stats)
@@ -646,6 +651,51 @@ func _build_tray() -> PanelContainer:
 	return tray
 
 
+## The game looks for a newer build itself; when there is one a button
+## appears under the clock (PC: download and install, phone: download APK).
+func _build_updater() -> void:
+	_updater = UpdateChecker.new()
+	_updater.name = "UpdateChecker"
+	add_child(_updater)
+	_update_btn = UiStyle.chip_button("", UiStyle.GREEN.darkened(0.1), UiStyle.GREEN.darkened(0.3), Vector2(360, MIN_TOUCH * 0.75))
+	_update_btn.toggle_mode = false
+	_update_btn.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_update_btn.add_theme_font_size_override("font_size", FONT_SIZE - 4)
+	_update_btn.visible = false
+	_update_btn.pressed.connect(func() -> void:
+		if _update_info.is_empty():
+			return
+		if str(_update_info["platform"]) == "windows":
+			_update_btn.text = tr("UPDATE_DOWNLOADING") % 0
+			_update_btn.disabled = true
+		_updater.install(_update_info))
+	_place(_update_btn, Vector2(0.5, 0.0), Control.GROW_DIRECTION_BOTH, Control.GROW_DIRECTION_END, Vector2(0, 268))
+	_updater.found.connect(func(info: Dictionary) -> void:
+		_update_info = info
+		_update_btn.text = tr("UPDATE_READY_PC" if str(info["platform"]) == "windows" else "UPDATE_READY_PHONE") % str(info["commit"])
+		_update_btn.visible = true
+		_log_note("update", tr("UPDATE_FOUND")))
+	_updater.progress.connect(func(f: float) -> void:
+		_update_btn.text = tr("UPDATE_DOWNLOADING") % roundi(f * 100.0))
+	_updater.checked.connect(func(newer: bool, error: String) -> void:
+		if error != "":
+			_update_btn.disabled = false
+			if _update_manual or not _update_info.is_empty():
+				show_toast(tr("UPDATE_FAILED"))
+		elif _update_manual and not newer:
+			show_toast(tr("UPDATE_NONE") if _updater.local_commit != "dev" else tr("UPDATE_DEV"))
+		_update_manual = false)
+
+
+func _version_text() -> String:
+	var commit := str(GameData.value("build/commit"))
+	var built := int(GameData.value("build/built_unix"))
+	if commit == "dev" or built <= 0:
+		return tr("VERSION_DEV")
+	var d := Time.get_date_dict_from_unix_time(built)
+	return tr("VERSION_TEXT") % [commit, "%02d.%02d.%d" % [d["day"], d["month"], d["year"]]]
+
+
 func _build_perf_label() -> Label:
 	var l := _label("", FONT_SIZE - 8)
 	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -921,7 +971,32 @@ func _build_settings_panel() -> PanelContainer:
 	perf.focus_mode = Control.FOCUS_NONE
 	perf.button_pressed = true
 	perf.toggled.connect(func(on: bool) -> void: _perf_label.visible = on)
+	# Version and updates (the same build goes to the phone and the PC).
+	var upd_row := HBoxContainer.new()
+	upd_row.add_theme_constant_override("separation", 10)
+	var ver := _label("", FONT_SIZE - 8)
+	ver.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	ver.text = _version_text()
+	ver.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	upd_row.add_child(ver)
+	var check := Button.new()
+	check.text = "UPDATE_CHECK"
+	check.focus_mode = Control.FOCUS_NONE
+	check.custom_minimum_size.y = MIN_TOUCH * 0.7
+	check.pressed.connect(func() -> void:
+		_update_manual = true
+		show_toast(tr("UPDATE_CHECKING"))
+		_updater.check())
+	upd_row.add_child(check)
+	var auto := CheckButton.new()
+	auto.text = "UPDATE_AUTO"
+	auto.focus_mode = Control.FOCUS_NONE
+	auto.custom_minimum_size.y = MIN_TOUCH * 0.8
+	auto.button_pressed = UpdateChecker.auto_enabled()
+	auto.toggled.connect(func(on: bool) -> void: UpdateChecker.set_auto(on))
 	content.add_child(perf)
+	content.add_child(upd_row)
+	content.add_child(auto)
 
 	var battery := CheckButton.new()
 	battery.text = "SETTINGS_BATTERY"

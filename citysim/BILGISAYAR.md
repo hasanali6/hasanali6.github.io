@@ -1,11 +1,41 @@
-# Bilgisayarda geliştirme (Windows)
+# Bilgisayarda oynamak ve geliştirmek (Windows)
+
+## Sadece oynamak için: tek tık kurulum
+
+1. İndir: https://github.com/hasanali6/hasanali6.github.io/releases/download/citysim-latest/CityLand-Kurulum.exe
+2. Çift tıkla.
+   - Windows "korumalı" uyarısı verirse: *Ek bilgi → Yine de çalıştır*. Kurulum
+     imzasız olduğu için çıkar.
+3. Masaüstünde ve Başlat menüsünde **City Land** belirir. Yönetici izni istemez.
+   Oyun `%LOCALAPPDATA%\CityLand` klasörüne kurulur.
+
+**Güncellemeler kendiliğinden gelir:**
+- Telefon için gönderilen her değişiklik aynı anda PC kurulumuna da girer;
+  ikisi aynı koddan, aynı derlemede çıkar.
+- Oyun açılınca yeni sürüm var mı diye bakar. Varsa saatin altında yeşil
+  **"Yeni sürüm: Güncelle"** düğmesi çıkar.
+- Dokununca şehir kaydedilir, yeni sürüm iner, kurulur ve oyun yeniden açılır.
+- Telefonda aynı düğme APK'yı indirir; Android kurulumu sana onaylatır.
+- Ayarlar'ın altında hangi sürümde olduğun yazar. Oradaki **Güncellemeyi
+  denetle** düğmesiyle elle de bakabilirsin.
+
+**Kaldırmak:** Başlat menüsü → City Land → *City Land'i kaldır*, ya da Ayarlar →
+Uygulamalar. Şehirlerin silinmez (`%APPDATA%\Godot\app_userdata\Şehir Simülasyonu`).
+
+**Şehri telefonla PC arasında taşımak:** aşağıdaki "Şehri telefon ile bilgisayar
+arasında taşımak" bölümü.
+
+---
+
+# Bilgisayarda geliştirme (Godot editörü)
 
 Bilgisayarda Godot editöründe değiştir, GitHub Desktop ile gönder: ~10 dakika sonra
 **aynı linkten** yeni APK (ve Windows sürümü) iner. Claude da aynı dalda çalışmaya devam
 eder; ikimizin değişiklikleri aynı APK'da birleşir.
 
 - APK: https://github.com/hasanali6/hasanali6.github.io/releases/download/citysim-latest/SehirSim.apk
-- Windows: https://github.com/hasanali6/hasanali6.github.io/releases/download/citysim-latest/SehirSim-Windows.zip
+- Windows kurulum: https://github.com/hasanali6/hasanali6.github.io/releases/download/citysim-latest/CityLand-Kurulum.exe
+  (kurulumsuz zip: .../SehirSim-Windows.zip)
 
 ## 1. Bir kez kurulum (~10 dakika)
 

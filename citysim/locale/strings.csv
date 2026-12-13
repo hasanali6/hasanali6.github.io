@@ -517,3 +517,15 @@ SVC_CAT_SNOW,Kar küreme,Snow ploughing
 SVC_SNOW,Kar küreme garajı,Snow plough depot
 ECON_OUT_HEATING,Isınma (kış),Heating (winter)
 NOTIFY_SNOW_ROADS,"Karlı yollar yavaş: kar küreme garajı kur, kapsadığı yollar açık kalır.","Snowy roads are slow: build a snow plough depot, the roads it covers stay clear."
+UPDATE_CHECK,Güncellemeyi denetle,Check for updates
+UPDATE_AUTO,Açılışta güncellemeyi denetle,Check for updates at start
+UPDATE_CHECKING,Güncelleme denetleniyor…,Checking for updates…
+UPDATE_NONE,En güncel sürümdesin.,You have the latest version.
+UPDATE_DEV,Geliştirme sürümü (editör): güncelleme denetlenmez.,Development build (editor): no update check.
+UPDATE_FAILED,Güncelleme denetlenemedi (internet?).,Could not check for updates (internet?).
+UPDATE_FOUND,Yeni sürüm var: güncelle düğmesine dokun.,A new version is out: tap the update button.
+UPDATE_READY_PC,Yeni sürüm (%s): Güncelle,New version (%s): Update
+UPDATE_READY_PHONE,Yeni sürüm (%s): APK'yı indir,New version (%s): Download APK
+UPDATE_DOWNLOADING,İndiriliyor… %%%d,Downloading… %d%%
+VERSION_TEXT,Sürüm %s · %s,Version %s · %s
+VERSION_DEV,Geliştirme sürümü,Development build

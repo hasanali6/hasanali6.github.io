@@ -408,11 +408,13 @@ func _rebuild_chunk(chunk: Vector2i) -> void:
 			var yaw := fposmod(p.x * 0.37 + p.y * 0.71, TAU)
 			mm.set_instance_transform(n, Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(s, s, s)), Vector3(p.x, 0.0, p.y)))
 			mm.set_instance_color(n, t[2])
+		# The headless (no GPU) renderer keeps no buffer to copy.
+		var buf := mm.buffer if list.size() > 0 else PackedFloat32Array()
 		for copy_k in [SHADOW_OFFSET + k, FAR_OFFSET + k]:
 			var cmm := (entry[copy_k] as MultiMeshInstance3D).multimesh
 			cmm.instance_count = list.size()
-			if list.size() > 0:
-				cmm.buffer = mm.buffer
+			if buf.size() == list.size() * 16:
+				cmm.buffer = buf
 
 
 func _apply_graphics(_preset: String) -> void:

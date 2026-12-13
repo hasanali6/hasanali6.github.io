@@ -21,6 +21,7 @@ func _initialize() -> void:
 	_test_gesture_capture()
 	_test_gesture_hold_drag()
 	_test_junction_conflicts()
+	_test_update_rules()
 	_test_road_types()
 	_test_road_straight()
 	_test_road_crossing()
@@ -1128,3 +1129,21 @@ func _test_junction_conflicts() -> void:
 	_check(TrafficRules.paths_conflict(right_turn, PackedVector2Array([Vector2(5, 3), Vector2(-3, 6)]), true), "paths merging into the same lane conflict")
 	var same_lane := PackedVector2Array([Vector2(0, -6), Vector2(2, 0), Vector2(6, 2)])
 	_check(not TrafficRules.paths_conflict(straight_ns, same_lane, false), "paths leaving the same lane are a queue, not a conflict")
+
+
+func _test_update_rules() -> void:
+	var release := {
+		"body": "Otomatik derleme: ccr-36f23ef9-qlqpvv @ 4d009fc. Debug imzalı APK (arm64-v8a).",
+		"assets": [
+			{"name": "SehirSim.apk", "label": "", "browser_download_url": "https://example/apk"},
+			{"name": "CityLand-Kurulum.exe", "label": "CityLand-Kurulum 4d009fc", "browser_download_url": "https://example/exe"},
+		],
+	}
+	_check(UpdateRules.remote_commit(release, "android") == "4d009fc", "phone build commit read from the release notes")
+	_check(UpdateRules.remote_commit(release, "windows") == "4d009fc", "PC build commit read from the installer label")
+	_check(UpdateRules.asset_url(release, "CityLand-Kurulum.exe") == "https://example/exe", "installer link found")
+	_check(UpdateRules.is_newer("080afcc", "4d009fc"), "a different build on the release is an update")
+	_check(not UpdateRules.is_newer("4d009fc", "4d009fc"), "the same build is not")
+	_check(not UpdateRules.is_newer("dev", "4d009fc"), "an editor run never asks to update")
+	_check(not UpdateRules.is_newer("4d009fc", ""), "no installer on the release yet: no update")
+	_check(UpdateRules.remote_commit({"assets": [{"name": "CityLand-Kurulum.exe", "label": ""}]}, "windows") == "", "an installer without a label is ignored")

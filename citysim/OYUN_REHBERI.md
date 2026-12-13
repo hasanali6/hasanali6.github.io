@@ -582,6 +582,13 @@ araba durur.
 
 ## 10. Kayıt
 
+- **Bilgisayarda oynamak:**
+  - `CityLand-Kurulum.exe` ile tek tık kurulur; masaüstüne City Land kısayolu
+    koyar.
+  - Telefona giden her güncelleme PC'ye de gelir; oyun kendisi bakar,
+    "Güncelle" düğmesi çıkar.
+  - Ayrıntılar `BILGISAYAR.md`'de.
+
 - **Şehrin adı:** Ayarlar'ın en üstünden yazılır. Saatin yanında görünür, kayda
   girer, Kayıtlar listesinde de yazar.
 
