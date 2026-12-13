@@ -938,6 +938,27 @@ func _build_settings_panel() -> PanelContainer:
 		_quality_buttons[preset] = b
 		q_row.add_child(b)
 	content.add_child(q_row)
+	# Interface size: small on a PC monitor, finger-sized on a phone.
+	content.add_child(_label("SETTINGS_UI_SCALE", FONT_SIZE - 2))
+	var s_row := HBoxContainer.new()
+	s_row.add_theme_constant_override("separation", 10)
+	var s_group := ButtonGroup.new()
+	var names := ["UI_SCALE_S", "UI_SCALE_M", "UI_SCALE_L", "UI_SCALE_XL"]
+	var choices: Array = GameData.value("graphics/ui_scale/choices")
+	for i in choices.size():
+		var value := float(choices[i])
+		var sb := Button.new()
+		sb.text = names[mini(i, names.size() - 1)]
+		sb.toggle_mode = true
+		sb.focus_mode = Control.FOCUS_NONE
+		sb.button_group = s_group
+		sb.custom_minimum_size.y = MIN_TOUCH * 0.7
+		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sb.button_pressed = absf(GraphicsSettings.ui_scale - value) < 0.01
+		sb.pressed.connect(func() -> void: GraphicsSettings.set_ui_scale(value))
+		EventBus.ui_scale_changed.connect(func(v: float) -> void: sb.set_pressed_no_signal(absf(v - value) < 0.01))
+		s_row.add_child(sb)
+	content.add_child(s_row)
 
 	var grid := CheckButton.new()
 	grid.text = "SETTINGS_GRID"

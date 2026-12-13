@@ -529,3 +529,8 @@ UPDATE_READY_PHONE,Yeni sürüm (%s): APK'yı indir,New version (%s): Download A
 UPDATE_DOWNLOADING,İndiriliyor… %%%d,Downloading… %d%%
 VERSION_TEXT,Sürüm %s · %s,Version %s · %s
 VERSION_DEV,Geliştirme sürümü,Development build
+SETTINGS_UI_SCALE,Arayüz boyutu,Interface size
+UI_SCALE_S,Küçük,Small
+UI_SCALE_M,Orta,Medium
+UI_SCALE_L,Büyük,Large
+UI_SCALE_XL,Telefon,Phone

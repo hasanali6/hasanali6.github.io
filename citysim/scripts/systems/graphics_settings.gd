@@ -18,6 +18,7 @@ var current_preset: String = ""
 ## Battery saver (Ayarlar): 30 FPS and cheaper shadows on top of the preset.
 ## Half the frames also leaves the GPU room for a sharper 3D image.
 var battery_saver: bool = false
+var ui_scale: float = 1.0
 
 var _target_fps: float
 var _refresh_hz: float = -1.0
@@ -55,8 +56,37 @@ func _ready() -> void:
 		if GameData.has("graphics/presets/" + saved):
 			preset = saved
 		battery_saver = bool(cfg.get_value("graphics", "battery_saver", false))
+	ui_scale = float(cfg.get_value("graphics", "ui_scale", default_ui_scale()))
 	_apply_battery_fps()
 	apply_preset(preset, false)
+	_apply_ui_scale()
+	if is_desktop():
+		DisplayServer.window_set_title("City Land")
+
+
+## The interface (2D) size: the HUD is laid out for fingers on a phone, so
+## on a PC monitor it starts smaller. 3D is not affected.
+func set_ui_scale(value: float) -> void:
+	ui_scale = value
+	_apply_ui_scale()
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS_PATH)
+	cfg.set_value("graphics", "ui_scale", value)
+	cfg.save(SETTINGS_PATH)
+	EventBus.ui_scale_changed.emit(value)
+
+
+func _apply_ui_scale() -> void:
+	get_tree().root.content_scale_factor = ui_scale
+
+
+static func is_desktop() -> bool:
+	return OS.has_feature("pc")
+
+
+func default_ui_scale() -> float:
+	var cfg: Dictionary = GameData.section("graphics/ui_scale")
+	return float(cfg["desktop_default"] if is_desktop() else cfg["mobile_default"])
 
 
 func set_battery_saver(on: bool) -> void:

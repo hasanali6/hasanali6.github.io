@@ -638,6 +638,9 @@ araba durur.
   büyük parçalar daha uzağa kadar kalır.
   - Mesafe kaliteye göre değişir: Düşük 260 m, Orta 420 m, Yüksek 650 m.
   - Pil modunda 260 m.
+- **Arayüz boyutu:** Küçük / Orta / Büyük / Telefon.
+  - Bilgisayarda varsayılan Orta, telefonda Telefon.
+  - Sadece düğmeleri ve yazıları büyütüp küçültür, şehir görüntüsü aynı kalır.
 - **Pil modu:** 30 FPS sınırı, tek kademe gölge, parıltı ve yağmur/kar
   parçacıkları kapalı. Telefon ısınınca ya da şarj azalınca aç.
 - **Fotoğraf modu:** arayüz gizlenir, kamerayı serbestçe gezdirirsin. 📷 ile

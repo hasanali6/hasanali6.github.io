@@ -19,6 +19,9 @@
 - Ayarlar'ın altında hangi sürümde olduğun yazar. Oradaki **Güncellemeyi
   denetle** düğmesiyle elle de bakabilirsin.
 
+**Düğmeler büyük ya da küçük gelirse:** Ayarlar → **Arayüz boyutu** (Küçük /
+Orta / Büyük / Telefon). Bilgisayarda varsayılan Orta.
+
 **Kaldırmak:** Başlat menüsü → City Land → *City Land'i kaldır*, ya da Ayarlar →
 Uygulamalar. Şehirlerin silinmez (`%APPDATA%\Godot\app_userdata\Şehir Simülasyonu`).
 

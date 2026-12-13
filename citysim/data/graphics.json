@@ -1,5 +1,10 @@
 {
   "default_preset": "medium",
+  "ui_scale": {
+    "desktop_default": 0.62,
+    "mobile_default": 1.0,
+    "choices": [0.5, 0.62, 0.8, 1.0]
+  },
   "target_fps": 60,
   "refresh_divisor_tolerance": 0.05,
   "preset_order": [
