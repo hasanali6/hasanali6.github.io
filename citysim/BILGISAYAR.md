@@ -3,6 +3,8 @@
 ## Sadece oynamak için: tek tık kurulum
 
 1. İndir: https://github.com/hasanali6/hasanali6.github.io/releases/download/citysim-latest/CityLand-Kurulum.exe
+   - Linki PC'deki tarayıcıya yapıştır.
+   - Edge "yaygın olarak indirilmiyor" derse: *… → Sakla → Yine de sakla*.
 2. Çift tıkla.
    - Windows "korumalı" uyarısı verirse: *Ek bilgi → Yine de çalıştır*. Kurulum
      imzasız olduğu için çıkar.
