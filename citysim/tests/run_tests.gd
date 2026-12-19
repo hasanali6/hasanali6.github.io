@@ -85,6 +85,11 @@ func _test_data_files() -> void:
 	_check(int(DataLoader.lookup(db, "graphics/presets/ultra/shadow_splits")) == 4, "ultra preset uses 4 shadow splits")
 	_check(str(DataLoader.lookup(db, "graphics/desktop_default_preset")) == "ultra", "desktop defaults to ultra preset")
 	_check(str(DataLoader.lookup(db, "graphics/default_preset")) == "medium", "mobile defaults to medium preset")
+	for tex: String in ["flatroof_detail.png", "flatroof_normal.png", "facade_services.png"]:
+		var tp := "res://assets/textures/" + tex
+		_check(FileAccess.file_exists(tp), "texture %s exists" % tex)
+		var imp := FileAccess.get_file_as_string(tp + ".import")
+		_check(imp.contains("compress/mode=2") and imp.contains("mipmaps/generate=true"), "texture %s VRAM compressed with mipmaps" % tex)
 	_check(DataLoader.to_color("#ff0000").is_equal_approx(Color.RED), "hex colour parse")
 
 

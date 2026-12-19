@@ -122,7 +122,17 @@ static func build_meshes(add: Callable) -> PackedStringArray:
 		face.size = Vector2.ONE
 		face.material = mat
 		add.call(entry[0], face, true, false)
-	return PackedStringArray(["smoke", "basin", "front_school", "front_hospital"])
+	# Shared 2x2 atlas for 4 service building street faces (one MultiMesh draw call).
+	var svc_mat := ShaderMaterial.new()
+	svc_mat.shader = FACADE_PANEL_SHADER
+	svc_mat.set_shader_parameter("facade_tex", load("res://assets/textures/facade_services.png"))
+	svc_mat.set_shader_parameter("window_grid", Vector2(8.0, 4.0))
+	svc_mat.set_shader_parameter("use_atlas", true)
+	var svc_face := QuadMesh.new()
+	svc_face.size = Vector2.ONE
+	svc_face.material = svc_mat
+	add.call("front_service", svc_face, true, true)
+	return PackedStringArray(["smoke", "basin", "front_school", "front_hospital", "front_service"])
 
 
 ## Surface of revolution around y from (radius, y) points listed bottom to
@@ -271,6 +281,10 @@ static func _facade(seed: float, ratio: float, spacing: float) -> Color:
 	return Color(seed, ratio + 2.0, spacing, 0.0)
 
 
+static func _atlas(col: int, row: int) -> Color:
+	return Color(float(col) * 0.5, float(row) * 0.5, 0.5, 0.5)
+
+
 static func _roof_units(parts: Array[Dictionary], ctx: Dictionary, u: float, v: float, w: float, d: float, h: float) -> void:
 	var grey := Color(0.78, 0.8, 0.83)
 	_put(parts, ctx, "roof_box", u - w * 0.18, v - d * 0.15, w * 0.24, 1.8, d * 0.24, grey, h)
@@ -346,7 +360,8 @@ static func parts(b: Dictionary, ctx: Dictionary, out: Array[Dictionary]) -> voi
 				_put(out, ctx, "roof_box", 6 + k * 3.2, 12.5, 2.2, 2.6, 2.0, Color(0.55, 0.57, 0.6))
 		"svc_gas":
 			_put(out, ctx, "factory", -3.5, 4, 13, 11, 12, Color(0.86, 0.87, 0.89), 0, _facade(s, 0.35, 5.0))
-			_put(out, ctx, "roof_box", -3.5, 4, 13.2, 1.0, 12.2, Color(0.2, 0.45, 0.78), 8.5)
+			_put(out, ctx, "front_service", -3.5, 10.06, 13, 11, 1, Color.WHITE, 0, _atlas(1, 1))
+			_put(out, ctx, "roof_box", -3.5, 4, 13.2, 1.0, 12.0, Color(0.2, 0.45, 0.78), 8.5)
 			_shadow(out, ctx, -3.5, 4, 13, 12)
 			for k in 2:
 				var tv := -6.0 + k * 8.5
@@ -432,6 +447,7 @@ static func parts(b: Dictionary, ctx: Dictionary, out: Array[Dictionary]) -> voi
 			_flag(out, ctx, -7.2, 11.4, 9)
 		"svc_highschool":
 			_put(out, ctx, "apartment", -1, 7, 20, 10.5, 8, Color(0.84, 0.52, 0.36), 0, _facade(s, 0.55, 2.8))
+			_put(out, ctx, "front_service", -1, 11.06, 20, 10.5, 1, Color.WHITE, 0, _atlas(0, 0))
 			_put(out, ctx, "apartment", 9, 3.5, 4.5, 7.5, 6, Color(0.8, 0.48, 0.33), 0, _facade(s + 1.0, 0.5, 2.6))
 			_put(out, ctx, "roof_box", -1, 7, 20.4, 0.6, 8.4, Color(0.95, 0.95, 0.92), 10.5)
 			_shadow(out, ctx, 0, 6, 22, 9)
@@ -440,6 +456,7 @@ static func parts(b: Dictionary, ctx: Dictionary, out: Array[Dictionary]) -> voi
 		"svc_university":
 			var stone := Color(0.88, 0.82, 0.7)
 			_put(out, ctx, "office", 0, -9, 20, 14, 11, stone, 0, _facade(s, 0.45, 3.0))
+			_put(out, ctx, "front_service", 0, -3.44, 20, 14, 1, Color.WHITE, 0, _atlas(1, 0))
 			_put(out, ctx, "tank", 0, -9, 7.6, 2.2, 7.6, stone, 14)
 			_put(out, ctx, "dome", 0, -9, 7.6, 5, 7.6, Color(0.36, 0.6, 0.55), 16.2)
 			_put(out, ctx, "chimney", 0, -9, 0.5, 2.5, 0.5, Color(0.86, 0.74, 0.38), 21.2)
@@ -453,8 +470,8 @@ static func parts(b: Dictionary, ctx: Dictionary, out: Array[Dictionary]) -> voi
 				_shadow(out, ctx, side * 12.5, 4, 6, 15)
 		"svc_police":
 			_put(out, ctx, "office", 0, -3, 13, 7.6, 9, Color(0.32, 0.45, 0.72), 0, _facade(s, 0.5, 2.6))
+			_put(out, ctx, "front_service", 0, 1.56, 13, 7.6, 1, Color.WHITE, 0, _atlas(0, 1))
 			_put(out, ctx, "roof_box", 0, -3, 13.3, 0.7, 9.3, Color(0.93, 0.94, 0.97), 7.6)
-			_put(out, ctx, "roof_box", 0, 1.58, 5.0, 0.9, 0.16, Color(0.95, 0.95, 1.0), 5.6)
 			_put(out, ctx, "chimney", 4.5, -5, 0.25, 9, 0.25, Color(0.8, 0.8, 0.82), 8.3)
 			_shadow(out, ctx, 0, -3, 13, 9)
 			for k in 2:

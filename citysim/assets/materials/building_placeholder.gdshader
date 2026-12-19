@@ -16,6 +16,8 @@ uniform sampler2D brick_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D brick_normal : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D plaster_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D plaster_normal : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D flatroof_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D flatroof_normal : hint_normal, filter_linear_mipmap, repeat_enable;
 
 uniform vec3 glass_color : source_color = vec3(0.3, 0.36, 0.4);
 uniform vec3 light_color : source_color = vec3(1.0, 0.8, 0.54);
@@ -62,12 +64,21 @@ void fragment() {
 	float bump = 0.0;
 
 	if (abs(v_normal.y) > 0.5) {
-		// Flat roof: dark membrane, lighter parapet rim, large weathering patches.
+		// Flat roof: bitumen membrane & gravel texture, lighter parapet rim, large weathering patches.
 		vec2 to_edge = min(v_local.xz, v_size.xz - v_local.xz);
 		float rim = 1.0 - smoothstep(0.35, 0.45, min(to_edge.x, to_edge.y));
 		float patch = hash12(floor(v_local.xz / 5.0) + seed * 97.0);
-		wall = mix(vec3(0.1, 0.1, 0.105) * (0.85 + patch * 0.3), v_wall * 0.85, rim);
+		wall = mix(vec3(0.16, 0.16, 0.17) * (0.85 + patch * 0.3), v_wall * 0.85, rim);
 		roughness = 0.95;
+		if (surface_detail > 0.5) {
+			vec2 ruv = v_local.xz / 4.5 + vec2(seed * 3.1, seed * 7.3);
+			float rfade = clamp(1.5 - max(fwidth(ruv.x), fwidth(ruv.y)) * 5.0, 0.0, 1.0) * (1.0 - rim);
+			vec4 rd = texture(flatroof_tex, ruv);
+			wall *= mix(vec3(1.0), rd.rgb * 2.0, rfade * 0.9);
+			roughness = mix(roughness, rd.a, rfade);
+			nmap = texture(flatroof_normal, ruv).xyz * 2.0 - 1.0;
+			bump = rfade * 0.7;
+		}
 	} else {
 		float u = abs(v_normal.x) > 0.5 ? v_local.z : v_local.x;
 		float face = abs(v_normal.x) > 0.5 ? (v_normal.x > 0.0 ? 1.0 : 2.0) : (v_normal.z > 0.0 ? 3.0 : 4.0);
@@ -190,8 +201,10 @@ void fragment() {
 	roughness = mix(roughness, 0.75, roof_snow);
 	if (bump > 0.0) {
 		vec3 n_view = NORMAL;
-		vec3 up_v = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
-		vec3 t = normalize(cross(up_v, n_view));
+		vec3 ref_v = abs(v_normal.y) > 0.5
+			? (VIEW_MATRIX * vec4(0.0, 0.0, 1.0, 0.0)).xyz
+			: (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+		vec3 t = normalize(cross(ref_v, n_view));
 		vec3 b = cross(n_view, t);
 		NORMAL = normalize(n_view + (t * nmap.x + b * nmap.y) * bump);
 	}

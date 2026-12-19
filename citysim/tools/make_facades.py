@@ -1,15 +1,20 @@
 """Turns the AI front elevations of the school and the hospital into the
 textures drawn on those buildings' street faces.
 
-Sources (made with Higgsfield "z_image", kept in assets/textures/source/,
-which Godot ignores):
-  school_facade.jpg    two-storey red brick school with an "OKUL" sign
-  hospital_facade.jpg  white hospital with a red cross and "HASTANE"
+Sources (school & hospital from Higgsfield "z_image"; services from Nano Banana,
+kept in assets/textures/source/, which Godot ignores):
+  school_facade.jpg      two-storey red brick school with an "OKUL" sign
+  hospital_facade.jpg    white hospital with a red cross and "HASTANE"
+  highschool_facade.jpg  3-storey brick/cream high school (stamped "LİSE")
+  university_facade.jpg  neoclassical limestone faculty building
+  police_facade.jpg      white/navy municipal station (stamped "POLİS")
+  gas_facade.jpg         modern light-grey & blue natural gas turbine hall
 
 Outputs (assets/textures/):
   facade_school.png    1024 x 512, the facade cropped edge to edge (RGB)
   facade_hospital.png  1024 x 1024, RGBA: the sky around the raised middle
                        block is cut out (alpha 0) so it shows as a step
+  facade_services.png  1024 x 512, 2 x 2 atlas of 512 x 256 service facades
 
 The hospital art came with two flaws that are painted over here: a double
 cross (it now gets a proper single red cross) and the word HASTANE written
@@ -19,11 +24,12 @@ Run:  python3 tools/make_facades.py
 """
 import os
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 SRC = os.path.join(ROOT, "assets", "textures", "source")
 OUT = os.path.join(ROOT, "assets", "textures")
+FONT_PATH = os.path.join(ROOT, "assets", "ui", "fonts", "Nunito-Variable.ttf")
 
 # Pixel boxes in the 2048-px sources.
 SCHOOL_CROP = (0, 88, 2010, 1062)
@@ -75,7 +81,50 @@ def hospital() -> None:
     rgba.save(os.path.join(OUT, "facade_hospital.png"), optimize=True)
 
 
+def _load_font(size: int) -> ImageFont.FreeTypeFont:
+    font = ImageFont.truetype(FONT_PATH, size)
+    try:
+        font.set_variation_by_name("ExtraBold")
+    except Exception:
+        pass
+    return font
+
+
+def _stamp_centered(img: Image.Image, text: str, cx: int, cy: int, size: int, color: tuple) -> None:
+    d = ImageDraw.Draw(img)
+    font = _load_font(size)
+    d.text((cx, cy), text, font=font, fill=color, anchor="mm")
+
+
+def services_atlas() -> None:
+    """Packs 4 service building front elevations into one 1024x512 (2x2) atlas."""
+    cell_w, cell_h = 512, 256
+    atlas = Image.new("RGB", (cell_w * 2, cell_h * 2))
+
+    # (0, 0) High school: stamp crisp "LİSE" on the central stone lintel panel.
+    hs = Image.open(os.path.join(SRC, "highschool_facade.jpg")).convert("RGB")
+    _stamp_centered(hs, "LİSE", hs.width // 2, 518, 44, (58, 42, 34))
+    atlas.paste(hs.resize((cell_w, cell_h), Image.LANCZOS), (0, 0))
+
+    # (1, 0) University: clean neoclassical stone elevation.
+    uni = Image.open(os.path.join(SRC, "university_facade.jpg")).convert("RGB")
+    atlas.paste(uni.resize((cell_w, cell_h), Image.LANCZOS), (cell_w, 0))
+
+    # (0, 1) Police station: stamp crisp white "POLİS" on the navy canopy header.
+    pol = Image.open(os.path.join(SRC, "police_facade.jpg")).convert("RGB")
+    _stamp_centered(pol, "POLİS", pol.width // 2, 452, 62, (242, 246, 252))
+    atlas.paste(pol.resize((cell_w, cell_h), Image.LANCZOS), (0, cell_h))
+
+    # (1, 1) Gas power plant: crop the thin pale sky strip off the top edge.
+    gas = Image.open(os.path.join(SRC, "gas_facade.jpg")).convert("RGB")
+    gas = gas.crop((0, 26, gas.width, gas.height))
+    atlas.paste(gas.resize((cell_w, cell_h), Image.LANCZOS), (cell_w, cell_h))
+
+    atlas.save(os.path.join(OUT, "facade_services.png"), optimize=True)
+
+
 if __name__ == "__main__":
     school()
     hospital()
-    print("wrote facade_school.png and facade_hospital.png")
+    services_atlas()
+    print("wrote facade_school.png, facade_hospital.png and facade_services.png")

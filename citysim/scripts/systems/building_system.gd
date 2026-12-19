@@ -1172,6 +1172,8 @@ func _facade_material(ground_floor: float, floor_height: float) -> ShaderMateria
 	mat.set_shader_parameter("brick_normal", load("res://assets/textures/brick_normal.png"))
 	mat.set_shader_parameter("plaster_tex", load("res://assets/textures/plaster_detail.png"))
 	mat.set_shader_parameter("plaster_normal", load("res://assets/textures/plaster_normal.png"))
+	mat.set_shader_parameter("flatroof_tex", load("res://assets/textures/flatroof_detail.png"))
+	mat.set_shader_parameter("flatroof_normal", load("res://assets/textures/flatroof_normal.png"))
 	return mat
 
 

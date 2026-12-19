@@ -1,8 +1,8 @@
 """Turns AI-generated surface photos into the game's tiling PBR textures.
 
-Sources (generated with Higgsfield "z_image", kept as JPEG in
+Sources (generated with Nano Banana, kept as JPEG in
 assets/textures/source/, which Godot ignores):
-  brick.jpg plaster.jpg rooftile.jpg asphalt.jpg concrete.jpg grass.jpg sand.jpg
+  brick.jpg plaster.jpg rooftile.jpg asphalt.jpg concrete.jpg grass.jpg sand.jpg flatroof.jpg
 
 For each one this writes, in assets/textures/:
   <name>_detail.png : RGB = colour detail around mid grey (shaders multiply
@@ -30,13 +30,12 @@ OUT = os.path.join(ROOT, "assets", "textures")
 # search range (fractions of the side), chroma kept in the detail (0 = grey),
 # detail contrast, normal strength, roughness (base, variation).
 MATERIALS = {
-    # Brick and roof tiles use a small part of the photo (about 7 courses /
-    # rows): the shaders draw them larger than life so they read on a phone.
-    "brick": {"crop": (0.1, 0.1, 0.56, 0.52), "size": 512, "overlap": (0.05, 0.16), "chroma": 0.45,
+    # Brick and roof tiles already span ~8-10 courses/rows cleanly in the Nano Banana sources.
+    "brick": {"crop": (0.02, 0.02, 0.98, 0.98), "size": 512, "overlap": (0.05, 0.18), "chroma": 0.45,
               "contrast": 0.9, "normal": 5.0, "rough": (0.84, 0.14), "height": "saturation", "tint": (1.1, 1.0, 0.91)},
     "plaster": {"feather": 40.0, "crop": (0.05, 0.05, 0.95, 0.95), "size": 512, "overlap": (0.1, 0.2), "chroma": 0.0,
                 "contrast": 6.5, "normal": 3.0, "rough": (0.88, 0.08)},
-    "rooftile": {"crop": (0.14, 0.2, 0.64, 0.62), "size": 512, "overlap": (0.05, 0.16), "chroma": 0.3,
+    "rooftile": {"crop": (0.02, 0.02, 0.98, 0.98), "size": 512, "overlap": (0.05, 0.18), "chroma": 0.3,
                  "contrast": 0.8, "normal": 5.5, "rough": (0.8, 0.14)},
     "asphalt": {"feather": 40.0, "crop": (0.05, 0.05, 0.95, 0.95), "size": 1024, "overlap": (0.1, 0.2), "chroma": 0.0,
                 "contrast": 0.6, "normal": 6.0, "rough": (0.9, 0.08)},
@@ -46,6 +45,8 @@ MATERIALS = {
              "contrast": 0.9, "normal": 3.0, "rough": (0.92, 0.05)},
     "grass": {"feather": 40.0, "crop": (0.05, 0.05, 0.95, 0.95), "size": 512, "overlap": (0.12, 0.2), "chroma": 1.0,
               "contrast": 0.5, "normal": 3.0, "rough": (0.92, 0.05)},
+    "flatroof": {"feather": 40.0, "crop": (0.04, 0.04, 0.96, 0.96), "size": 512, "overlap": (0.1, 0.2), "chroma": 0.15,
+                 "contrast": 0.9, "normal": 4.0, "rough": (0.92, 0.06)},
 }
 
 
