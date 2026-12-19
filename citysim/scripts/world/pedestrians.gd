@@ -8,7 +8,6 @@ extends Node3D
 ## game. Rebuilt monthly and after road or building changes.
 
 const SHADER := preload("res://assets/materials/pedestrian.gdshader")
-const CAP := {"low": 250, "medium": 800, "high": 1800}
 # Walkers are a few pixels tall from higher up: not drawn above this camera height.
 const SHOW_BELOW_M := 260.0
 const PEOPLE_PER_WALKER := 12.0
@@ -77,7 +76,7 @@ func _rebuild() -> void:
 			people[seg] = int(people.get(seg, 0)) + n
 	var segs := people.keys()
 	segs.sort_custom(func(a: int, c: int) -> bool: return int(people[a]) > int(people[c]))
-	var cap := int(CAP.get(GraphicsSettings.current_preset, 1200))
+	var cap := int(GraphicsSettings.get_value("pedestrian_cap"))
 	var rg: RoadGraph = _net.graph
 	var xforms: Array = []
 	var custom: Array = []

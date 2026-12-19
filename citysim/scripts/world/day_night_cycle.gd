@@ -159,9 +159,10 @@ func _apply_graphics(_preset: String) -> void:
 	_shadow_cap = float(GraphicsSettings.get_value("shadow_max_distance_m"))
 	_shadows_at_night = bool(GraphicsSettings.get_value("shadows_at_night"))
 	_shadows_allowed = bool(GraphicsSettings.get_value("shadows"))
-	# One cascade is far cheaper on mobile; two give sharper shadows up close.
-	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS \
-		if int(GraphicsSettings.get_value("shadow_splits")) >= 2 else DirectionalLight3D.SHADOW_ORTHOGONAL
+	# One cascade is far cheaper on mobile; two give sharper shadows up close; four for PC Ultra.
+	var splits := int(GraphicsSettings.get_value("shadow_splits"))
+	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if splits >= 4 \
+		else (DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if splits >= 2 else DirectionalLight3D.SHADOW_ORTHOGONAL)
 	_last_sky_height = INF
 	environment.glow_enabled = bool(GraphicsSettings.get_value("glow"))
 

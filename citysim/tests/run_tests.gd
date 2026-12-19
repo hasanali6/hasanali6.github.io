@@ -76,8 +76,15 @@ func _test_data_files() -> void:
 	for f in ["game", "time", "input", "camera", "map", "environment", "graphics", "reference_scene", "roads", "economy", "zones", "services", "vegetation", "catalog", "traffic", "transit", "districts", "progression", "weather", "audio", "life"]:
 		_check(not DataLoader.load_json("res://data/%s.json" % f).is_empty(), "data file %s loads" % f)
 	var db := DataLoader.load_files(PackedStringArray(["graphics"]))
-	for preset: String in DataLoader.lookup(db, "graphics/preset_order"):
+	var order: Array = DataLoader.lookup(db, "graphics/preset_order")
+	for preset: String in order:
 		_check(DataLoader.has_path(db, "graphics/presets/" + preset + "/render_scale"), "preset %s complete" % preset)
+		_check(DataLoader.has_path(db, "graphics/presets/" + preset + "/pedestrian_cap"), "preset %s has pedestrian_cap" % preset)
+	_check("ultra" in order, "ultra preset in preset_order")
+	_check(is_equal_approx(float(DataLoader.lookup(db, "graphics/presets/ultra/render_scale")), 1.0), "ultra preset uses full render_scale")
+	_check(int(DataLoader.lookup(db, "graphics/presets/ultra/shadow_splits")) == 4, "ultra preset uses 4 shadow splits")
+	_check(str(DataLoader.lookup(db, "graphics/desktop_default_preset")) == "ultra", "desktop defaults to ultra preset")
+	_check(str(DataLoader.lookup(db, "graphics/default_preset")) == "medium", "mobile defaults to medium preset")
 	_check(DataLoader.to_color("#ff0000").is_equal_approx(Color.RED), "hex colour parse")
 
 

@@ -22,7 +22,9 @@
   denetle** düğmesiyle elle de bakabilirsin.
 
 **Düğmeler büyük ya da küçük gelirse:** Ayarlar → **Arayüz boyutu** (Küçük /
-Orta / Büyük / Telefon). Bilgisayarda varsayılan Orta.
+Orta / Büyük / Telefon). Bilgisayarda varsayılan Orta; grafik kalitesi
+varsayılan **Ultra** (`render_scale` %100, uzak gölge ve detay). Ayarlar kartı
+artık kaydırılabilir, büyük arayüz boyutunda da ekrandan taşmaz.
 
 **Kaldırmak:** Başlat menüsü → City Land → *City Land'i kaldır*, ya da Ayarlar →
 Uygulamalar. Şehirlerin silinmez (`%APPDATA%\Godot\app_userdata\Şehir Simülasyonu`).
@@ -87,6 +89,7 @@ koyup `gelistir.bat`'ı çalıştırman da olur.)
 |---|---|
 | Sol tık sürükle | Kaydır / yol çiz / imar boya |
 | Sağ tık sürükle | Döndür ve eğ |
+| Orta tık sürükle | Haritayı kaydır (inşa modunda da çalışır) |
 | Tekerlek | Zoom |
 | Sol tık basılı tut | Konum / bina bilgisi |
 | Binada sol tık basılı tut + sürükle | Binayı taşı (bırakınca ✓) |
@@ -105,6 +108,7 @@ koyup `gelistir.bat`'ı çalıştırman da olur.)
 | N | Olaylar (uyarı geçmişi) |
 | H | Fotoğraf modu aç/kapa |
 | P | Fotoğraf çek (`Resimler\SehirSim`) |
+| F11 | Tam ekran / pencere |
 
 ## Şehri telefon ile bilgisayar arasında taşımak
 

@@ -68,6 +68,7 @@ var _toast_panel: PanelContainer
 var _toast_label: Label
 var _toast_timer: float = 0.0
 var _settings_panel: PanelContainer
+var _settings_scroll: ScrollContainer
 var _info_panel: PanelContainer
 var _info_label: Label
 var _info_title: Label
@@ -178,6 +179,7 @@ func _ready() -> void:
 	_place(_toast_panel, Vector2(0.5, 0), Control.GROW_DIRECTION_BOTH, Control.GROW_DIRECTION_END, Vector2(0, 150))
 	_settings_panel = _build_settings_panel()
 	_place(_settings_panel, Vector2(0.5, 0.5), Control.GROW_DIRECTION_BOTH, Control.GROW_DIRECTION_BOTH)
+	_fit_settings_scroll()
 	_info_panel = _build_info_panel()
 	_place(_info_panel, Vector2(0.5, 0.5), Control.GROW_DIRECTION_BOTH, Control.GROW_DIRECTION_BOTH)
 	_economy = EconomyPanel.new(FONT_SIZE, MIN_TOUCH)
@@ -908,7 +910,17 @@ func _card(title_key: String, width: float) -> Array:
 
 func _build_settings_panel() -> PanelContainer:
 	var parts := _card("SETTINGS_TITLE", 560)
-	var content: VBoxContainer = parts[1]
+	var outer: VBoxContainer = parts[1]
+	_settings_scroll = ScrollContainer.new()
+	_settings_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_settings_scroll.scroll_deadzone = 14
+	_settings_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_settings_scroll.custom_minimum_size = Vector2(0, 480)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 12)
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_settings_scroll.add_child(content)
+	outer.add_child(_settings_scroll)
 	content.add_child(_label("SETTINGS_CITY_NAME", FONT_SIZE - 2))
 	_city_name_edit = LineEdit.new()
 	_city_name_edit.text = ProgressionSystem.city_name
@@ -959,6 +971,17 @@ func _build_settings_panel() -> PanelContainer:
 		EventBus.ui_scale_changed.connect(func(v: float) -> void: sb.set_pressed_no_signal(absf(v - value) < 0.01))
 		s_row.add_child(sb)
 	content.add_child(s_row)
+	EventBus.ui_scale_changed.connect(func(_v: float) -> void: _fit_settings_scroll.call_deferred())
+
+	if GraphicsSettings.is_desktop():
+		var fs := CheckButton.new()
+		fs.text = "SETTINGS_FULLSCREEN"
+		fs.custom_minimum_size.y = MIN_TOUCH * 0.8
+		fs.focus_mode = Control.FOCUS_NONE
+		fs.button_pressed = GraphicsSettings.fullscreen
+		fs.toggled.connect(GraphicsSettings.set_fullscreen)
+		EventBus.fullscreen_changed.connect(func(on: bool) -> void: fs.set_pressed_no_signal(on))
+		content.add_child(fs)
 
 	var grid := CheckButton.new()
 	grid.text = "SETTINGS_GRID"
@@ -1792,6 +1815,14 @@ func _apply_safe_area() -> void:
 	_safe.add_theme_constant_override("margin_top", int(top))
 	_safe.add_theme_constant_override("margin_right", int(right))
 	_safe.add_theme_constant_override("margin_bottom", int(bottom))
+	_fit_settings_scroll()
+
+
+func _fit_settings_scroll() -> void:
+	if _settings_scroll == null:
+		return
+	var h := get_viewport().get_visible_rect().size.y
+	_settings_scroll.custom_minimum_size.y = clampf(h - 190.0, 260.0, 740.0)
 
 
 func _on_speed_changed(index: int) -> void:

@@ -19,6 +19,7 @@ var current_preset: String = ""
 ## Half the frames also leaves the GPU room for a sharper 3D image.
 var battery_saver: bool = false
 var ui_scale: float = 1.0
+var fullscreen: bool = false
 
 var _target_fps: float
 var _refresh_hz: float = -1.0
@@ -49,19 +50,23 @@ func _ready() -> void:
 	_viewport_rid = get_tree().root.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(_viewport_rid, true)
 
-	var preset := str(GameData.value("graphics/default_preset"))
+	var preset := str(GameData.value("graphics/desktop_default_preset")) \
+		if is_desktop() and GameData.has("graphics/desktop_default_preset") \
+		else str(GameData.value("graphics/default_preset"))
 	var cfg := ConfigFile.new()
 	if cfg.load(SETTINGS_PATH) == OK:
 		var saved := str(cfg.get_value("graphics", "preset", ""))
 		if GameData.has("graphics/presets/" + saved):
 			preset = saved
 		battery_saver = bool(cfg.get_value("graphics", "battery_saver", false))
+		fullscreen = bool(cfg.get_value("graphics", "fullscreen", false))
 	ui_scale = float(cfg.get_value("graphics", "ui_scale", default_ui_scale()))
 	_apply_battery_fps()
 	apply_preset(preset, false)
 	_apply_ui_scale()
 	if is_desktop():
 		DisplayServer.window_set_title("City Land")
+		_apply_fullscreen()
 
 
 ## The interface (2D) size: the HUD is laid out for fingers on a phone, so
@@ -78,6 +83,29 @@ func set_ui_scale(value: float) -> void:
 
 func _apply_ui_scale() -> void:
 	get_tree().root.content_scale_factor = ui_scale
+
+
+func set_fullscreen(on: bool) -> void:
+	if not is_desktop():
+		return
+	fullscreen = on
+	_apply_fullscreen()
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS_PATH)
+	cfg.set_value("graphics", "fullscreen", on)
+	cfg.save(SETTINGS_PATH)
+	EventBus.fullscreen_changed.emit(on)
+
+
+func toggle_fullscreen() -> void:
+	set_fullscreen(not fullscreen)
+
+
+func _apply_fullscreen() -> void:
+	if not is_desktop() or DisplayServer.get_name() == "headless":
+		return
+	DisplayServer.window_set_mode(
+		DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 
 
 static func is_desktop() -> bool:

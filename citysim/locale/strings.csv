@@ -534,3 +534,5 @@ UI_SCALE_S,Küçük,Small
 UI_SCALE_M,Orta,Medium
 UI_SCALE_L,Büyük,Large
 UI_SCALE_XL,Telefon,Phone
+QUALITY_ULTRA,Ultra,Ultra
+SETTINGS_FULLSCREEN,Tam ekran (F11),Fullscreen (F11)

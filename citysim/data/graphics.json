@@ -1,5 +1,6 @@
 {
   "default_preset": "medium",
+  "desktop_default_preset": "ultra",
   "ui_scale": {
     "desktop_default": 0.62,
     "mobile_default": 1.0,
@@ -10,7 +11,8 @@
   "preset_order": [
     "low",
     "medium",
-    "high"
+    "high",
+    "ultra"
   ],
   "presets": {
     "low": {
@@ -32,7 +34,8 @@
       "vehicle_draw_distance_m": 700.0,
       "weather_particles": 0,
       "surface_detail": false,
-      "tree_lod_distance_m": 300.0
+      "tree_lod_distance_m": 300.0,
+      "pedestrian_cap": 250
     },
     "medium": {
       "render_scale": 0.75,
@@ -53,7 +56,8 @@
       "vehicle_draw_distance_m": 1100.0,
       "weather_particles": 1500,
       "surface_detail": true,
-      "tree_lod_distance_m": 450.0
+      "tree_lod_distance_m": 450.0,
+      "pedestrian_cap": 800
     },
     "high": {
       "render_scale": 0.9,
@@ -74,7 +78,30 @@
       "vehicle_draw_distance_m": 1600.0,
       "weather_particles": 3000,
       "surface_detail": true,
-      "tree_lod_distance_m": 750.0
+      "tree_lod_distance_m": 750.0,
+      "pedestrian_cap": 1800
+    },
+    "ultra": {
+      "render_scale": 1.0,
+      "msaa": 2,
+      "fxaa": true,
+      "shadows": true,
+      "shadow_splits": 4,
+      "shadow_atlas_size": 4096,
+      "shadow_max_distance_m": 1800.0,
+      "shadow_filter_quality": 2,
+      "shadows_at_night": true,
+      "detail_draw_distance_m": 1100.0,
+      "tree_draw_distance_m": 2600.0,
+      "glow": true,
+      "terrain_detail": true,
+      "tree_shadows": true,
+      "vehicle_cap": 2500,
+      "vehicle_draw_distance_m": 2400.0,
+      "weather_particles": 4500,
+      "surface_detail": true,
+      "tree_lod_distance_m": 1200.0,
+      "pedestrian_cap": 3000
     }
   },
   "dynamic_resolution": {

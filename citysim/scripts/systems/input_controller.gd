@@ -11,6 +11,7 @@ var _wheel_step: float
 var _rotate_per_px: float
 var _tilt_px_scale: float
 var _right_dragging: bool = false
+var _middle_dragging: bool = false
 var _key_pan: float
 var _key_fast: float
 var _key_rotate: float
@@ -144,6 +145,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				var rt: Node = get_tree().current_scene.get_node_or_null("RoadTool") if get_tree().current_scene != null else null
 				if rt != null:
 					rt.undo_last()
+		KEY_F11:
+			if not GraphicsSettings.is_desktop():
+				return
+			GraphicsSettings.toggle_fullscreen()
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -153,6 +158,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
 		tracker.reset()
 		_right_dragging = false
+		_middle_dragging = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -181,6 +187,8 @@ func _handle_mouse_button(mb: InputEventMouseButton) -> void:
 				tracker.touch_released(0, mb.position)
 		MOUSE_BUTTON_RIGHT:
 			_right_dragging = mb.pressed
+		MOUSE_BUTTON_MIDDLE:
+			_middle_dragging = mb.pressed
 		MOUSE_BUTTON_WHEEL_UP:
 			if mb.pressed:
 				EventBus.zoom_requested.emit(1.0 / _wheel_step, mb.position)
@@ -195,3 +203,5 @@ func _handle_mouse_motion(mm: InputEventMouseMotion) -> void:
 	if _right_dragging:
 		EventBus.rotate_requested.emit(-mm.relative.x * _rotate_per_px)
 		EventBus.tilt_requested.emit(mm.relative.y * _tilt_px_scale)
+	if _middle_dragging:
+		EventBus.pan_requested.emit(mm.relative)

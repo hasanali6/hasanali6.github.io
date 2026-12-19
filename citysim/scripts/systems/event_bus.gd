@@ -123,6 +123,8 @@ signal building_drag(phase: int, screen_pos: Vector2, id: int)
 signal graphics_preset_changed(preset: String)
 ## The player changed the interface size (GraphicsSettings.ui_scale).
 signal ui_scale_changed(scale: float)
+## PC fullscreen mode changed.
+signal fullscreen_changed(enabled: bool)
 signal grid_overlay_toggled(enabled: bool)
 signal notification_posted(category: String, text: String)
 ## Emitted right before a notification_posted that is about a place, so the
